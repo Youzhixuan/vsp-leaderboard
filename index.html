@@ -6,11 +6,11 @@
 <title>VSP Leaderboard · Visual Spatial Planning</title>
 <meta name="description" content="视觉空间规划研究数据，按参数规模、技术路线与地图尺寸比较 VSP 论文报告的规划成功率。">
 <link rel="icon" href="mark.svg?v=2" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <script defer src="data.js?v=3"></script>
 <script defer src="sources.js?v=3"></script>
 <script defer src="board.js"></script>
-<script defer src="app.js?v=3"></script>
+<script defer src="app.js?v=4"></script>
 </head>
 <body>
 <header><div class="frame nav">
@@ -23,10 +23,15 @@
 </div></header>
 <main class="frame" id="top">
   <section class="hero">
-    <div class="intro">
+    <div class="intro" lang="en">
       <h1>Visual Spatial Planning</h1>
-      <p>比较不同地图尺寸下的规划成功率，查阅训练数据、推理开销与开源资源。</p>
-      <div class="stats"><span><b id="total">—</b> 模型配置</span><span><b id="routes">4</b> 技术路线</span><span><b id="levels">—</b> 地图尺寸</span><span><b id="weights">—</b> 公开权重</span></div>
+      <p>Compare planning success rates across grid sizes. Explore training data, inference costs, and open-source resources.</p>
+      <div class="stats">
+        <span><b id="total">—</b> model configurations</span>
+        <span><b id="routes">4</b> method families</span>
+        <span><b id="levels">—</b> grid sizes</span>
+        <span><b id="weights">—</b> models with public weights</span>
+      </div>
     </div>
     <div id="illustration" role="img" aria-label="FrozenLake 示意图。企鹅沿绿色路径绕开冰洞，抵达终点旗帜。"></div>
   </section>

@@ -21,6 +21,11 @@ let sort='',dir=1,visible=[],anchor=null,pinned=false,hideTimer;
 one('#date').textContent='数据更新于 '+updated;
 const byUrl=()=>new URLSearchParams(location.search).get('source');
 const sourceBox=one('#source-choices');
+function setStat(id,count,singular,plural){
+  const number=one(id);
+  number.textContent=count;
+  number.nextSibling.textContent=' '+(count===1?singular:plural);
+}
 function renderSources(){
   const active=source?.id||'';
   const items=[{id:'',name:'总榜',rows:catalogue.models},...evaluationSources];
@@ -50,10 +55,10 @@ function switchSource(id,write=false){
   const sizes=uniq(models.map(m=>m.size).filter(Boolean));
   if(models.some(m=>!m.size))sizes.push(0);
   const choices={cat:uniq(models.map(m=>m.cat)),size:sizes,level:models.some(m=>!m.scores)?[...levels,0]:levels};
-  one('#total').textContent=models.length;
-  one('#routes').textContent=choices.cat.length;
-  one('#levels').textContent=levels.length;
-  one('#weights').textContent=models.filter(m=>m.weight).length;
+  setStat('#total',models.length,'model configuration','model configurations');
+  setStat('#routes',choices.cat.length,'method family','method families');
+  setStat('#levels',levels.length,'grid size','grid sizes');
+  setStat('#weights',models.filter(m=>m.weight).length,'model with public weights','models with public weights');
   for (const [k,vs] of Object.entries(choices)){
     for(const v of selected[k])if(!vs.includes(v))selected[k].delete(v);
     one('#'+k).innerHTML='<span class="key">'+labels[k]+'</span><div class="chips">'+vs.map(v=>{
