@@ -4,13 +4,19 @@ const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8');
-const {models, types, scaffolding} = vm.runInNewContext(read('data.js')+'\ncatalogue');
-for (const view of [models,scaffolding]) {
+const {models, types, sources} = vm.runInNewContext(read('data.js')+'\n'+read('sources.js')+'\n({...catalogue,sources:evaluationSources})');
+const views=[models,...sources.map(s=>s.rows)];
+assert.equal(new Set(sources.map(s=>s.id)).size,sources.length);
+for (const source of sources) {
+  assert(source.rows.length && new URL(source.url).protocol==='https:',source.name);
+  assert(source.rows.every(m=>m.sourceId===source.id && m.report && !m.others),source.name);
+}
+for (const view of views) {
   assert.equal(new Set(view.map(m=>m.name)).size,view.length,'Duplicate model name within the same view');
 }
-for (const m of new Set([...models,...scaffolding])) {
+for (const m of new Set(views.flat())) {
   assert(m.name,'Missing model name');
-  assert(types[m.cat-1] && m.size>0 && m.venue && m.method && m.train && m.date, m.name);
+  assert(types[m.cat-1] && (m.size>0 || (m.sourceId && m.size===null)) && m.venue && m.method && m.train && m.date, m.name);
   for (const s of [m, m.report, ...(m.others||[])].filter(Boolean)) {
     assert(Boolean(s.overall)!==Boolean(s.scores), m.name+' needs either overall or scores');
     if (s.overall) assert(/^\d+(\.\d+)?%$/.test(s.overall) && parseFloat(s.overall)<=100, m.name);
@@ -36,7 +42,7 @@ page=page.replace(/<script defer src="([\w.-]+)"><\/script>/g, (_,file)=>{
   scripts.push('<script>\n'+js.replace(/<\/script/gi,'<\\/script')+'\n</script>');
   return '';
 });
-assert(scripts.length===3 && !page.includes('style.css') && page.includes('</body>'));
+assert(scripts.length===4 && !page.includes('style.css') && page.includes('</body>'));
 page=page.replace('</body>',()=>scripts.join('\n')+'\n</body>');
 fs.writeFileSync(path.join(__dirname,'VSP-Leaderboard.html'),page,'utf8');
 console.log('VSP-Leaderboard.html:',models.length,'entries,',models.filter(m=>m.weight).length,'with weights,',models.filter(m=>m.repo).length,'with repository links.');

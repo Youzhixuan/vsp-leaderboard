@@ -1,7 +1,7 @@
 'use strict';
 const {types,updated}=catalogue;
-const comparing=new URLSearchParams(location.search).get('source')==='scaffolding-minds';
-const models=comparing?catalogue.scaffolding:catalogue.models;
+const sourceById=new Map(evaluationSources.map(s=>[s.id,s]));
+let source=null,models=catalogue.models,levels=[],expanded=false;
 const one=s=>document.querySelector(s);
 const all=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -11,37 +11,59 @@ const ico='<svg class="gh" aria-hidden="true"><use href="#github"/></svg>';
 const arrow='<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>';
 const short=['潜变量','视觉状态','扩散生成','SFT / RL'];
 const uniq=xs=>[...new Set(xs.map(Number))].sort((a,b)=>a-b);
-const sizes=uniq(models.map(m=>m.size));
-const levels=uniq(models.flatMap(m=>Object.keys(m.scores||{})));
-const choices={cat:uniq(models.map(m=>m.cat)),size:sizes,level:models.some(m=>!m.scores)?[...levels,0]:levels};
 const labels={cat:'技术路线',size:'参数规模',level:'地图等级'};
 const selected={cat:new Set(),size:new Set(),level:new Set()};
 const search=one('#search'), popup=one('#popup');
-const has=(m,k,v)=>k==='level'?(v===0?!m.scores:m.scores?.[v]!==undefined):m[k]===v;
+const has=(m,k,v)=>k==='level'?(v===0?!m.scores:m.scores?.[v]!==undefined):(m[k]??0)===v;
 const lname=v=>v?'L'+v:'仅总分';
 const scoreLevel=()=>selected.level.size===1?[...selected.level][0]:null;
 let sort='',dir=1,visible=[],anchor=null,pinned=false,hideTimer;
 one('#date').textContent='数据更新于 '+updated;
-one('#total').textContent=models.length;
-one('#routes').textContent=choices.cat.length;
-one('#levels').textContent=levels.length;
-one('#weights').textContent=models.filter(m=>m.weight).length;
-if(comparing){
-  document.title='Scaffolding Minds · 7B 同设定对比 | VSP Leaderboard';
-  one('.intro h1').textContent='Scaffolding Minds';
-  one('.intro p').textContent='Qwen2.5-VL-7B · 4,550 张训练地图 · 所有成绩由 Scaffolding Minds 作者评测。';
-  one('#weights').parentElement.innerHTML='<b>100</b> 每级题数';
-  one('#report-view').href=location.href.split(/[?#]/)[0];
-  one('#report-view').textContent='← 返回全部模型';
-  one('nav a').textContent='同设定对比';
+const byUrl=()=>new URLSearchParams(location.search).get('source');
+const sourceBox=one('#source-choices');
+function renderSources(){
+  const active=source?.id||'';
+  const items=[{id:'',name:'总榜',rows:catalogue.models},...evaluationSources];
+  sourceBox.innerHTML=items.map(({id,name,rows},i)=>
+    `<button type="button" data-source="${id}" aria-label="${esc(name)}" aria-pressed="${id===active}" ${!expanded&&i>6&&id!==active?'hidden':''}>${esc(name)}<small>${rows.length}</small></button>`
+  ).join('')+'<button id="more-sources" type="button" aria-expanded="'+expanded+'">'+(expanded?'收起 ↑':'更多来源 ↓')+'</button>';
 }
-for (const [k,vs] of Object.entries(choices)){
-  one('#'+k).innerHTML='<span class="key">'+labels[k]+'</span><div class="chips">'+vs.map(v=>{
-    const name=k==='level'?lname(v):k==='size'?v+'B':types[v-1];
-    const title=k==='level'&&v?v+' × '+v+' 地图':name;
-    const count=models.filter(m=>has(m,k,v)).length;
-    return `<button type="button" data-field="${k}" data-value="${v}" aria-label="${name}" title="${title} · ${count} 个配置" aria-pressed="false">${k==='cat'?dot(v):''}${name}${k==='level'?'':'<small>'+count+'</small>'}</button>`;
-  }).join('')+'</div>';
+function switchSource(id,write=false){
+  source=sourceById.get(id)||null;
+  models=source?.rows||catalogue.models;
+  if(write){
+    const u=new URL(location.href);
+    if(source)u.searchParams.set('source',source.id);
+    else u.searchParams.delete('source');
+    if(location.protocol!=='file:'&&u.href!==location.href)history.pushState(null,'',u);
+  }
+  if(!source)expanded=false;
+  renderSources();
+  const context=one('#source-context');
+  context.hidden=!source;
+  context.innerHTML=source?link(source.url,esc(source.name)+arrow,'打开评测来源 '+source.name)+'<span>'+esc(source.note)+'</span>':'';
+  if(source?.extra){
+    const {title,note,url}=source.extra;
+    context.innerHTML+='<details><summary>'+esc(title)+'</summary>'+esc(note)+' '+link(url,'查看原表 ↗','查看原表')+'</details>';
+  }
+  levels=uniq(models.flatMap(m=>Object.keys(m.scores||{})));
+  const sizes=uniq(models.map(m=>m.size).filter(Boolean));
+  if(models.some(m=>!m.size))sizes.push(0);
+  const choices={cat:uniq(models.map(m=>m.cat)),size:sizes,level:models.some(m=>!m.scores)?[...levels,0]:levels};
+  one('#total').textContent=models.length;
+  one('#routes').textContent=choices.cat.length;
+  one('#levels').textContent=levels.length;
+  one('#weights').textContent=models.filter(m=>m.weight).length;
+  for (const [k,vs] of Object.entries(choices)){
+    for(const v of selected[k])if(!vs.includes(v))selected[k].delete(v);
+    one('#'+k).innerHTML='<span class="key">'+labels[k]+'</span><div class="chips">'+vs.map(v=>{
+      const name=k==='level'?lname(v):k==='size'?(v?v+'B':'未标注'):v===4&&source?'通用基线、SFT、RL 与工具':types[v-1];
+      const title=k==='level'&&v?v+' × '+v+' 地图':name;
+      const count=models.filter(m=>has(m,k,v)).length;
+      return `<button type="button" data-field="${k}" data-value="${v}" aria-label="${name}" title="${title} · ${count} 个配置" aria-pressed="false">${k==='cat'?dot(v):''}${name}${k==='level'?'':'<small>'+count+'</small>'}</button>`;
+    }).join('')+'</div>';
+  }
+  render();
 }
 const scoresFor=(m,only)=>Object.entries(m.scores||{}).filter(([l])=>!only||!selected.level.size||selected.level.has(+l));
 function scoreHTML(m,only=false){
@@ -57,7 +79,7 @@ function two(main,note,url){
 function row(m){
   const idx=models.indexOf(m);
   const info=m.report||m.others?`<button class="info" data-row="${idx}" aria-controls="popup" aria-haspopup="dialog" aria-expanded="false" aria-label="${esc(m.name)} 的${m.report?'评测':'其他分数'}来源">i</button>`:'';
-  const badge='<span>'+esc(short[m.cat-1])+'</span>';
+  const badge='<span>'+esc(m.cat===4&&(m.train==='零样本'||m.method==='论文所列对比模型')?'通用基线':short[m.cat-1])+'</span>';
   const values=m.overall||scoresFor(m,true).map(([l,v])=>'L'+l+' '+v+'%').join('，');
   const label=values+(m.avg?' · 四级均值 '+m.avg:'')+(m.scope?' · '+m.scope:'');
   const scope=m.scope?'<small class="scope">'+esc(m.scope)+'</small>':'';
@@ -65,7 +87,7 @@ function row(m){
   const w=m.weight?link(m.weight,'<span class="open-dot"></span>'+esc(m.weightNote||'公开')+arrow,'打开 '+m.name+' 的权重','weight'):'<span class="unavailable">'+esc(m.weightNote||'未确认')+'</span>';
   const repo=m.repo?link(m.repo,ico,'打开 '+m.name+' 所属项目的 GitHub 仓库','repo'):'<span class="unavailable">未确认</span>';
   const cells=[`<span class="tag" title="${types[m.cat-1]}">${dot(m.cat)}${badge}</span>`,
-    link(m.url,esc(m.name)+arrow,'查看 '+m.name+' 原文','work')+'<small class="scale">'+m.size+'B</small>',esc(m.date),
+    link(m.url,esc(m.name)+arrow,'查看 '+m.name+' 出处','work')+'<small class="scale">'+(m.size?m.size+'B':'规模未标注')+'</small>',esc(m.date),
     two(m.venue,m.format,m.venueUrl),esc(m.method),score+info,two(m.train,m.trainNote,m.trainUrl),
     two(m.cost||'未单列',m.costNote,m.costUrl),w,repo];
   const labels=['分类','工作','年份','录用会议','训练方式与机制','VSP 报告分数 (%)','训练数据','推理效率','VSP 规划权重','开源仓库'];
@@ -75,7 +97,7 @@ function render(){
   closePop();
   const q=search.value.trim().toLowerCase();
   visible=models.filter(m=>{
-    if(q&&![m.name,m.venue,m.date,m.format,types[m.cat-1],m.method,m.scope,...(m.others||[]).map(o=>o.title)].join(' ').toLowerCase().includes(q))return false;
+    if(q&&![m.name,m.venue,m.date,m.format,types[m.cat-1],m.method,m.scope,m.sourceName,...(m.others||[]).map(o=>o.title)].join(' ').toLowerCase().includes(q))return false;
     return Object.entries(selected).every(([k,vs])=>!vs.size||(k==='level'?[...vs].every(v=>has(m,k,v)):[...vs].some(v=>has(m,k,v))));
   });
   const lv=scoreLevel();
@@ -97,13 +119,27 @@ function render(){
   one('#empty').hidden=!!visible.length;
   one('#status').innerHTML='<strong>'+visible.length+'</strong> / '+models.length+' 个配置';
   one('#download').disabled=!visible.length;
-  one('#reset').disabled=!q&&!sort&&!Object.values(selected).some(s=>s.size);
+  one('#reset').disabled=!source&&!q&&!sort&&!Object.values(selected).some(s=>s.size);
 }
 function reset(){
   Object.values(selected).forEach(s=>s.clear());
-  search.value='';sort='';dir=1;render();
+  search.value='';sort='';dir=1;switchSource('',true);
 }
-all('[data-field]').forEach(b=>b.onclick=()=>{
+sourceBox.onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  if(b.id==='more-sources'){
+    expanded=!expanded;renderSources();
+    one('#more-sources').focus({preventScroll:true});
+    return;
+  }
+  const id=b.dataset.source;
+  switchSource(id===source?.id?'':id,true);
+  one('#source-choices [aria-pressed=true]').focus({preventScroll:true});
+};
+window.addEventListener('popstate',()=>switchSource(byUrl()));
+one('.filters').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-field]');if(!b)return;
   const k=b.dataset.field,v=+b.dataset.value,s=selected[k];
   if(k==='level'&&v!==0)s.delete(0);
   if(s.has(v))s.delete(v);
@@ -140,7 +176,7 @@ function place(){
 function reportHTML(o){
   const refs=[];
   if(o.setupUrl)refs.push(link(o.setupUrl,'实验设置 ↗','查看附录 D.1'));
-  if(o.timeUrl)refs.push(link(o.timeUrl,'延迟表 11 ↗','查看表 11'));
+  if(o.timeUrl)refs.push(link(o.timeUrl,o.timeUrl.includes('2608.19669')?'延迟表 11 ↗':'效率来源 ↗','查看效率来源'));
   return '<section>'+link(o.url,esc(o.title)+arrow,'打开 '+o.title,'poplink')+scoreHTML(o)+
     '<p>'+esc(o.note)+'</p>'+(o.detail?'<p>'+esc(o.detail)+'</p>':'')+
     (refs.length?'<div class="evidence">'+refs.join('')+'</div>':'')+'</section>';
@@ -182,13 +218,15 @@ window.addEventListener('scroll',e=>{if(anchor&&!popup.contains(e.target))place(
 function toCsv(visible){
   const fields=['分类','工作','参数 (B)','首次公开','会议','展示或基线','训练方式与机制',...levels.map(l=>'L'+l+' (%)'),'四级均值 (L8/16/24/32)','仅总分','测试说明','训练数据','推理效率','权重','仓库','主来源','分数出处','评测批注','其他报告','训练来源','效率来源'];
   const records=visible.map(m=>[types[m.cat-1],m.name,m.size,m.date,m.venue,m.format,m.method,...levels.map(l=>m.scores?.[l]),m.avg,m.overall,m.scope,[m.train,m.trainNote].filter(Boolean).join(' · '),[m.cost,m.costNote].filter(Boolean).join(' · '),m.weight||m.weightNote||'未确认',m.repo,m.url,m.scoreUrl||m.url,[m.report?.note,m.report?.detail].filter(Boolean).join(' '),m.others?.map(o=>o.title+' '+(o.overall||Object.entries(o.scores).map(([l,v])=>'L'+l+' '+v+'%').join(' / '))+' '+o.note+' '+o.url).join('\n'),m.trainUrl,m.costUrl]);
+  fields.unshift('评测来源');
+  records.forEach((row,i)=>row.unshift(visible[i].sourceName||visible[i].report?.title||'总榜 · 见分数出处'));
   const csv=[fields,...records].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
   return csv;
 }
 function exportCsv(){
   const url=URL.createObjectURL(new Blob(['\ufeff',toCsv(visible)],{type:'text/csv;charset=utf-8;'}));
-  const a=document.createElement('a');a.href=url;a.download='VSP-'+updated+'-'+visible.length+'.csv';a.click();
+  const a=document.createElement('a');a.href=url;a.download='VSP-'+(source?source.id+'-':'')+updated+'-'+visible.length+'.csv';a.click();
   setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
 one('#download').onclick=exportCsv;
-render();
+switchSource(byUrl());

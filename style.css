@@ -58,8 +58,20 @@ h1{font:600 clamp(36px,3.3vw,54px)/1.18 Inter,"Segoe UI",Arial,sans-serif;letter
 .search input::placeholder{color:#90939a}
 .meta{color:var(--muted);font-size:12px;gap:15px;border-top:1px solid #f1f2f4;padding:10px 0}
 #status{font-variant-numeric:tabular-nums}
-#report-view{color:#166942;background:#f0faf4;border:1px solid #d5ecdf;padding:3px 10px;border-radius:16px;font-weight:500}
-#report-view:hover{background:#dbf4e5}
+#source{min-width:0;width:100%}
+#source-choices{min-width:0}
+#source-choices button{font-size:12.5px;padding-inline:11px;height:29px}
+#source-choices [aria-pressed=true]:not([data-source=""]){background:#12683e;border-color:#12683e}
+#source-choices [aria-pressed=true]:not([data-source=""]) small{color:#ddf6e8}
+#more-sources{color:#146a43;border-color:#dbeae2;background:#f5faf7}
+#more-sources:hover{background:#e3f4e9}
+#source-context{display:flex;align-items:baseline;gap:6px 12px;margin:10px 0;padding:8px 12px;background:#f1f9f5;font-size:12.5px;color:#3d594c;border-radius:8px;flex-wrap:wrap}
+#source-context a{color:#12683e;font-weight:600}
+#source-context a:hover{text-decoration:underline}
+#source-context span{flex:1 1 250px}
+#source-context details{flex:0 0 100%;font-size:12px}
+#source-context summary{cursor:pointer;color:#12683e}
+#source-context+.meta{margin-top:10px}
 .pair.mean{border-left:1px solid var(--line);margin-left:4px;padding-left:9px}
 .pair.mean b,.pair.mean small{color:#12683e}
 .evidence{display:flex;gap:15px;color:#12683e;font-size:12px;margin-top:8px}
@@ -181,7 +193,8 @@ dialog a{color:#087e43;text-decoration:underline}
   .bar:nth-child(2){flex-direction:column;align-items:start}
 }
 @media(max-width:800px){
-  #report-view{order:4}
+  #source-choices button{font-size:12px;padding:0 8px;height:30px}
+  #source-choices:not(:has(#more-sources[aria-expanded=true])) [data-source]:nth-child(n+4)[aria-pressed=false]{display:none}
   :root{--nav:56px;--pad:13px}
   .nav{gap:9px}nav,.outline{display:none}
   .logo{font-size:16px;gap:7px}
