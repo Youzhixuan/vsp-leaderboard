@@ -1,0 +1,6 @@
+# Generate the portable page locally with node build.cjs.
+/VSP-Leaderboard.html
+/.env*
+/.DS_Store
+/Thumbs.db
+/node_modules/

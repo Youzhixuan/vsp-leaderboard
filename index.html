@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VSP Leaderboard · 视觉规划模型榜单</title>
+<meta name="description" content="视觉空间规划研究数据，按参数规模、技术路线与地图尺寸比较 VSP 论文报告的规划成功率。">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="data.js"></script>
+<script defer src="board.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="frame nav">
+  <a class="logo" href="#top"><img alt="" src="mark.svg" width="29" height="29"><span><strong>VSP</strong> Leaderboard</span></a>
+  <nav><a href="#board">模型榜单</a><button class="explain">评测说明</button></nav>
+  <div class="tools">
+    <a class="outline" href="https://github.com/UCSB-NLP-Chang/Visual-Spatial-Planning" target="_blank" rel="noopener noreferrer"><svg class="gh" aria-hidden="true"><use href="#github"/></svg>VSP 官方仓库</a>
+    <button id="download" class="dark"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>导出 CSV</button>
+  </div>
+</div></header>
+<main class="frame" id="top">
+  <section class="hero">
+    <div class="intro">
+      <h1><span>Visual Spatial Planning</span>视觉规划模型榜单</h1>
+      <p>比较不同地图尺寸下的规划成功率，查阅训练数据、推理开销与开源资源。</p>
+      <div class="stats"><span><b id="total">—</b> 模型配置</span><span><b id="routes">4</b> 技术路线</span><span><b id="levels">—</b> 地图尺寸</span><span><b id="weights">—</b> 公开权重</span></div>
+    </div>
+    <div id="illustration" role="img" aria-label="FrozenLake 示意图。企鹅沿绿色路径绕开冰洞，抵达终点旗帜。"></div>
+  </section>
+  <section id="board" aria-label="模型榜单">
+    <div class="card">
+      <section class="filters" aria-label="筛选">
+        <div class="bar">
+          <div class="filter" id="cat" role="group" aria-label="技术路线"></div>
+          <label class="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input type="search" id="search" aria-label="搜索工作或会议" placeholder="搜索工作或会议" autocomplete="off"></label>
+        </div>
+        <div class="bar">
+          <div class="filter" id="size" role="group" aria-label="参数规模"></div>
+          <div class="filter" id="level" role="group" aria-label="地图等级"></div>
+        </div>
+        <div class="bar meta">
+          <span id="status" role="status" aria-live="polite"></span>
+          <span class="hint">L 表示地图边长 · 多选等级取交集 · 悬停 <span class="sample">i</span> 查看其他来源</span>
+          <button id="reset"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.5 7M3 4v6h6"/></svg>清除筛选</button>
+          <button class="explain">评测说明</button>
+        </div>
+      </section>
+      <div class="scroll" tabindex="0" aria-label="研究结果表格，窄屏可横向滚动">
+      <table>
+        <colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"><col class="c7"><col class="c8"><col class="c9"><col class="c10"></colgroup>
+        <thead><tr>
+          <th>分类</th><th><button data-sort="name">工作</button></th><th><button data-sort="date">年份</button></th>
+          <th>录用会议</th><th>训练方式与机制</th>
+          <th><button data-sort="score">VSP 报告分数 (%)</button></th><th>训练数据</th>
+          <th>推理效率</th><th>VSP 规划权重</th><th>开源仓库</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      </div>
+      <div id="empty" hidden><strong>没有符合条件的工作</strong><p>试试减少一个等级，或清除筛选后重新选择。</p><button class="dark">清除全部</button></div>
+      <footer><span>成功率以各论文或官方发布为准。不同测试集、训练条件与硬件下的结果请分开解读。</span><span id="date"></span></footer>
+    </div>
+  </section>
+  <noscript>请启用 JavaScript 以查看和筛选榜单。</noscript>
+</main>
+<aside id="popup" role="dialog" aria-label="分数来源" hidden></aside>
+<dialog id="guide">
+  <form method="dialog"><button aria-label="关闭说明" class="close">×</button></form>
+  <h2>评测说明</h2>
+  <h3>地图尺寸和分数</h3>
+  <p><a href="https://arxiv.org/abs/2407.01863" target="_blank" rel="noopener noreferrer">原版 VSP</a> 的 L3–L8 每级有 100 题。L8 代表 8 × 8 地图，最短路径长度另计。L16、L24 和 L32 来自扩展实验。各篇工作采用的地图、动作解析和终止条件可能不同。</p>
+  <h3>如何看分数</h3>
+  <p>点击工作名或成绩可查看原始来源。分数右上角的 ⓘ 收录重训、复评或其他配置，悬停查看，点击固定。仅公布总分的工作不会被划入单级筛选。</p>
+  <p>同一行筛选条件中，技术路线和参数规模支持多选并集，地图等级要求全部命中。单选一个 L 后，点击分数表头可按该级排序。导出文件包含当前列表和其他来源。</p>
+  <h3>哪些结果可以对比</h3>
+  <p>CoLVR 的 L7–8 采用 DiffThinker 扩展，JUICE 使用原版地图。LatentUM-Fine 的 L7 为新增测试，Scaffolding Minds 采用另一套 FrozenLake 划分。即使标有相同 L，结果也可能来自不同样本。</p>
+  <h3>参数、训练和效率</h3>
+  <p>参数按发布名称或主要骨干标称规模归类。BAGEL 采用 7B 激活规模，扩散模型按主要生成骨干归类，非整套系统的参数总和。年份取首次公开时间。预印本表示录用信息尚未确认。</p>
+  <p>训练数据列优先列出规划子集。Mirage 与 CoLVR 用本地 A1 日志的 600 题平均生成延迟（RTX 4090、BF16、batch 1）。其他耗时的设备和范围见表格。不同机制的步数、视觉位置和函数评估次数（NFE）无法直接换算成时间。</p>
+  <p>基线的仓库指所属论文项目。未确认仅表示尚未核验到该项目的代码或规划权重。</p>
+</dialog>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .55C5.55.55.35 5.8.35 12.3c0 5.2 3.34 9.6 7.96 11.16.58.11.8-.25.8-.56v-2.18c-3.24.7-3.93-1.39-3.93-1.39-.53-1.37-1.3-1.73-1.3-1.73-1.06-.73.08-.72.08-.72 1.18.08 1.8 1.23 1.8 1.23 1.04 1.8 2.74 1.28 3.41.98.11-.76.41-1.28.74-1.57-2.59-.3-5.31-1.31-5.31-5.81 0-1.29.45-2.34 1.2-3.16-.12-.3-.52-1.5.11-3.12 0 0 .98-.31 3.2 1.21a11 11 0 0 1 5.83 0c2.22-1.52 3.2-1.21 3.2-1.21.64 1.62.24 2.82.12 3.12.75.82 1.2 1.87 1.2 3.16 0 4.51-2.73 5.51-5.33 5.8.42.37.8 1.09.8 2.2v3.19c0 .32.21.68.81.56A11.75 11.75 0 0 0 23.65 12.3C23.65 5.8 18.44.55 12 .55Z"/></symbol></svg>
+</body></html>
