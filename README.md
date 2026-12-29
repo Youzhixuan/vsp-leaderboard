@@ -15,4 +15,6 @@ GitHub Pages 从 `main` 分支的根目录发布网站。更新数据后提交�
 
 ## 筛选和导出
 
+[Scaffolding Minds 同设定对比](https://youzhixuan.github.io/vsp-leaderboard/?source=scaffolding-minds) 单列该文的九组 7B 结果。数据在 `data.js` 中由 `smRun` 定义。对于 Mirage 等已有原论文成绩的模型，总榜沿用原始成绩，通过 ⓘ 引用同一份重测记录。对比页的仓库属于方法原作者，复测权重另行核验。
+
 路线、参数规模各自支持多选，选中多个 L 时只保留主来源同时报告这些等级的配置。单选 L 可按该级排序。导出的 CSV 保留筛选后的行和全部已知等级，便于复核不同来源。各论文的地图、训练集和评测协议可能不同，同等级成绩也应结合来源理解。

@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VSP Leaderboard · 视觉规划模型榜单</title>
+<title>VSP Leaderboard · Visual Spatial Planning</title>
 <meta name="description" content="视觉空间规划研究数据，按参数规模、技术路线与地图尺寸比较 VSP 论文报告的规划成功率。">
-<link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
-<script defer src="data.js"></script>
+<link rel="icon" href="mark.svg?v=2" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=2">
+<script defer src="data.js?v=2"></script>
 <script defer src="board.js"></script>
-<script defer src="app.js"></script>
+<script defer src="app.js?v=2"></script>
 </head>
 <body>
 <header><div class="frame nav">
-  <a class="logo" href="#top"><img alt="" src="mark.svg" width="29" height="29"><span><strong>VSP</strong> Leaderboard</span></a>
+  <a class="logo" href="#top"><img alt="" src="mark.svg?v=2" width="36" height="36"><span><strong>VSP</strong> Leaderboard</span></a>
   <nav><a href="#board">模型榜单</a><button class="explain">评测说明</button></nav>
   <div class="tools">
     <a class="outline" href="https://github.com/UCSB-NLP-Chang/Visual-Spatial-Planning" target="_blank" rel="noopener noreferrer"><svg class="gh" aria-hidden="true"><use href="#github"/></svg>VSP 官方仓库</a>
@@ -23,7 +23,7 @@
 <main class="frame" id="top">
   <section class="hero">
     <div class="intro">
-      <h1><span>Visual Spatial Planning</span>视觉规划模型榜单</h1>
+      <h1>Visual Spatial Planning</h1>
       <p>比较不同地图尺寸下的规划成功率，查阅训练数据、推理开销与开源资源。</p>
       <div class="stats"><span><b id="total">—</b> 模型配置</span><span><b id="routes">4</b> 技术路线</span><span><b id="levels">—</b> 地图尺寸</span><span><b id="weights">—</b> 公开权重</span></div>
     </div>
@@ -42,7 +42,8 @@
         </div>
         <div class="bar meta">
           <span id="status" role="status" aria-live="polite"></span>
-          <span class="hint">L 表示地图边长 · 多选等级取交集 · 悬停 <span class="sample">i</span> 查看其他来源</span>
+          <a id="report-view" href="?source=scaffolding-minds">Scaffolding Minds · 7B 同设定对比 →</a>
+          <span class="hint">L 表示地图边长 · 多选等级取交集 · 悬停 <span class="sample">i</span> 查看评测来源</span>
           <button id="reset"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.5 7M3 4v6h6"/></svg>清除筛选</button>
           <button class="explain">评测说明</button>
         </div>
@@ -72,7 +73,8 @@
   <h3>地图尺寸和分数</h3>
   <p><a href="https://arxiv.org/abs/2407.01863" target="_blank" rel="noopener noreferrer">原版 VSP</a> 的 L3–L8 每级有 100 题。L8 代表 8 × 8 地图，最短路径长度另计。L16、L24 和 L32 来自扩展实验。各篇工作采用的地图、动作解析和终止条件可能不同。</p>
   <h3>如何看分数</h3>
-  <p>点击工作名或成绩可查看原始来源。分数右上角的 ⓘ 收录重训、复评或其他配置，悬停查看，点击固定。仅公布总分的工作不会被划入单级筛选。</p>
+  <p>工作名链接到方法原文，分数链接到评测来源。分数右上角的 ⓘ 标明评测者、复评结果或其他配置，悬停查看，点击固定。仅公布总分的工作不会被划入单级筛选。</p>
+  <p>Scaffolding Minds 对比页收录表 1 中使用 Qwen2.5-VL-7B 的九组配置。均值按 L8、L16、L24、L32 四级计算，每级 100 题。表 11 的延迟来自单张 A100，使用 BF16，取 100 次查询均值。K 表示每个潜变量块的 token 数。总榜 Mirage 保留原论文成绩，复测成绩见 ⓘ 和对比页。方法仓库与复测权重分别标注。</p>
   <p>同一行筛选条件中，技术路线和参数规模支持多选并集，地图等级要求全部命中。单选一个 L 后，点击分数表头可按该级排序。导出文件包含当前列表和其他来源。</p>
   <h3>哪些结果可以对比</h3>
   <p>CoLVR 的 L7–8 采用 DiffThinker 扩展，JUICE 使用原版地图。LatentUM-Fine 的 L7 为新增测试，Scaffolding Minds 采用另一套 FrozenLake 划分。即使标有相同 L，结果也可能来自不同样本。</p>

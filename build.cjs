@@ -4,13 +4,14 @@ const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8');
-const {models, types} = vm.runInNewContext(read('data.js')+'\ncatalogue');
-const names = new Set();
-for (const m of models) {
-  assert(m.name && !names.has(m.name), 'Duplicate or missing model name: '+m.name);
-  names.add(m.name);
+const {models, types, scaffolding} = vm.runInNewContext(read('data.js')+'\ncatalogue');
+for (const view of [models,scaffolding]) {
+  assert.equal(new Set(view.map(m=>m.name)).size,view.length,'Duplicate model name within the same view');
+}
+for (const m of new Set([...models,...scaffolding])) {
+  assert(m.name,'Missing model name');
   assert(types[m.cat-1] && m.size>0 && m.venue && m.method && m.train && m.date, m.name);
-  for (const s of [m, ...(m.others||[])]) {
+  for (const s of [m, m.report, ...(m.others||[])].filter(Boolean)) {
     assert(Boolean(s.overall)!==Boolean(s.scores), m.name+' needs either overall or scores');
     if (s.overall) assert(/^\d+(\.\d+)?%$/.test(s.overall) && parseFloat(s.overall)<=100, m.name);
     if (s.scores) {
@@ -20,13 +21,13 @@ for (const m of models) {
       }
     }
     assert(s.url && new URL(s.url).protocol==='https:', m.name);
-    for (const key of ['venueUrl','costUrl','scoreUrl','trainUrl','repo','weight']) {
+    for (const key of ['venueUrl','costUrl','scoreUrl','trainUrl','repo','weight','setupUrl','timeUrl']) {
       if(s[key]) assert(new URL(s[key]).protocol==='https:', m.name+' '+key);
     }
   }
 }
 const icon='data:image/svg+xml;base64,'+Buffer.from(read('mark.svg')).toString('base64');
-let page=read('index.html').replaceAll('mark.svg',icon)
+let page=read('index.html').replace(/(\.(?:svg|js|css))\?v=\d+"/g,'$1"').replaceAll('mark.svg',icon)
   .replace('<link rel="stylesheet" href="style.css">',()=>'<style>\n'+read('style.css')+'\n</style>');
 const scripts=[];
 page=page.replace(/<script defer src="([\w.-]+)"><\/script>/g, (_,file)=>{

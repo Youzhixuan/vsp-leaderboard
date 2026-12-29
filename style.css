@@ -28,10 +28,9 @@ nav button:hover,nav a:hover,.meta .explain:hover{color:var(--green)}
 .dark:hover{background:#303235}
 .dark:disabled{opacity:.4}
 .outline:hover{border-color:#989a9e}
-.hero{min-height:252px;justify-content:space-between;padding:12px 3.2% 12px 2px}
+.hero{min-height:218px;justify-content:space-between;padding:9px 3.2% 9px 2px}
 .intro{padding:14px 0;min-width:0;flex:1}
-h1{font-size:clamp(36px,3.3vw,54px);font-weight:590;line-height:1.18;letter-spacing:-.055em;margin:0}
-h1 span{color:#909198;display:block;letter-spacing:-.052em;font-family:Inter,"Segoe UI",Arial,sans-serif;font-weight:450;font-size:1.09em;margin-bottom:4px}
+h1{font:600 clamp(36px,3.3vw,54px)/1.18 Inter,"Segoe UI",Arial,sans-serif;letter-spacing:-.048em;color:#20232a;margin:0}
 .intro p{font-size:15px;line-height:1.8;margin:15px 0 13px;color:#565961}
 .stats{gap:clamp(18px,2.2vw,38px);color:#777a82;font-size:13px;flex-wrap:wrap}
 .stats b{color:#101114;font-size:25px;font-weight:500;letter-spacing:-1px;vertical-align:-2px;margin-right:3px;font-variant-numeric:tabular-nums}
@@ -59,6 +58,12 @@ h1 span{color:#909198;display:block;letter-spacing:-.052em;font-family:Inter,"Se
 .search input::placeholder{color:#90939a}
 .meta{color:var(--muted);font-size:12px;gap:15px;border-top:1px solid #f1f2f4;padding:10px 0}
 #status{font-variant-numeric:tabular-nums}
+#report-view{color:#166942;background:#f0faf4;border:1px solid #d5ecdf;padding:3px 10px;border-radius:16px;font-weight:500}
+#report-view:hover{background:#dbf4e5}
+.pair.mean{border-left:1px solid var(--line);margin-left:4px;padding-left:9px}
+.pair.mean b,.pair.mean small{color:#12683e}
+.evidence{display:flex;gap:15px;color:#12683e;font-size:12px;margin-top:8px}
+.evidence a:hover{text-decoration:underline}
 #status strong{color:var(--ink);font-size:14px;font-weight:600}
 .hint{display:flex;align-items:center;gap:5px;color:#727681}
 .sample,.info{display:inline-grid;place-items:center;background:#fff;color:#697581;font:bold 11px/1 Georgia,serif;border-radius:50%;border:1.3px solid #9da5af;width:15px;height:15px}
@@ -130,7 +135,7 @@ dialog .close{float:right}dialog h2{margin-top:0}dialog h3{font-size:15px;margin
 dialog p{font-size:14px;color:#51565e;line-height:1.75;margin:5px 0 8px}
 dialog a{color:#087e43;text-decoration:underline}
 @media(min-width:1450px){
-  .hero{min-height:290px}
+  .hero{min-height:246px}
   .pair{min-width:30px}
   .points{column-gap:5px}
   td{padding-block:15px}
@@ -145,7 +150,7 @@ dialog a{color:#087e43;text-decoration:underline}
   #level .chips button{padding:0 9px}
   .points{column-gap:2px}
   .pair{min-width:25px}
-  .hero{min-height:236px}
+  .hero{min-height:204px}
   .intro p{font-size:14px}
 }
 @media(max-width:1230px){
@@ -176,14 +181,14 @@ dialog a{color:#087e43;text-decoration:underline}
   .bar:nth-child(2){flex-direction:column;align-items:start}
 }
 @media(max-width:800px){
+  #report-view{order:4}
   :root{--nav:56px;--pad:13px}
   .nav{gap:9px}nav,.outline{display:none}
   .logo{font-size:16px;gap:7px}
-  .logo img{width:25px;height:25px}
+  .logo img{width:30px;height:30px}
   .dark{font-size:12px;padding-inline:13px;gap:6px;height:34px}
   .hero{min-height:200px;position:relative;padding:10px 2px}
   h1{font-size:clamp(25px,4.7vw,34px)}
-  h1 span{font-size:1em;letter-spacing:-.05em}
   .intro p{font-size:13px;max-width:95%;line-height:1.6;margin:11px 0}
   .stats{gap:5px 14px;font-size:11px}
   .stats b{font-size:19px}
@@ -232,9 +237,8 @@ dialog a{color:#087e43;text-decoration:underline}
 @media(max-width:600px){
   .hero{min-height:0;padding:5px 0 4px}
   .intro{padding:16px 0}
-  h1{font-size:clamp(22px,6.5vw,30px)}
-  h1 span{font-size:clamp(16px,4.65vw,22px);margin-bottom:6px;letter-spacing:-.03em}
-  #illustration{position:absolute;right:-9px;width:41%;height:94px;top:5px}
+  h1{font-size:clamp(22px,6.5vw,30px);max-width:61%;text-wrap:balance}
+  #illustration{position:absolute;right:-6px;width:41%;height:79px;top:5px}
   .intro p{max-width:none;margin:16px 0 10px}
   .stats{justify-content:space-between;gap:0 4px}
   .stats b{margin-right:0}
